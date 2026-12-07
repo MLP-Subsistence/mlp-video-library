@@ -70,6 +70,7 @@ private struct YouTubeWebPlayer: UIViewRepresentable {
         configuration.allowsPictureInPictureMediaPlayback = true
         configuration.userContentController.add(context.coordinator, name: "playback")
         let view = WKWebView(frame: .zero, configuration: configuration)
+        view.accessibilityIdentifier = "youtube-web-player"
         view.navigationDelegate = context.coordinator
         view.scrollView.isScrollEnabled = false
         view.isOpaque = false
