@@ -35,9 +35,17 @@ on:
           - "all"
           - "playlist"
 
+      mac_runner:
+        description: "Hosted Mac runner"
+        default: "macos-26-intel"
+        type: choice
+        options:
+          - "macos-26-intel"
+          - "macos-26"
+
 jobs:
   build-ios:
-    runs-on: macos-26-intel
+    runs-on: ${{ inputs.mac_runner || 'macos-26-intel' }}
     timeout-minutes: 40
 
     env:
