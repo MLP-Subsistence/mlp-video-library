@@ -73,7 +73,10 @@ final class LibraryFlowTests: XCTestCase {
         capture("inline-first-clip")
         app.buttons["next-clip"].tap()
         XCTAssertTrue(app.staticTexts["playlist-position"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["playlist-position"].label.hasPrefix("Video 2 of "))
+        let secondPosition = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label BEGINSWITH %@", "Video 2 of "),
+            object: app.staticTexts["playlist-position"])
+        XCTAssertEqual(XCTWaiter.wait(for: [secondPosition], timeout: 15), .completed)
         XCTAssertFalse(app.navigationBars["Video"].exists)
         assertSinglePlaylistPlayer()
         capture("inline-next-clip")
