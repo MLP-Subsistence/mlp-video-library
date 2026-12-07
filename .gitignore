@@ -45,3 +45,5 @@ dev.db.bak-*
 # Studio content bundles for production sync
 sync/
 prisma/.schema.postgres.sync.prisma
+
+/catalog-before-*.json

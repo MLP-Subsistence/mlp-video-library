@@ -1,5 +1,11 @@
 plugins { id 'com.android.application' }
 
+def uploadStoreFile = System.getenv('MLP_UPLOAD_STORE_FILE')
+def uploadStorePassword = System.getenv('MLP_UPLOAD_STORE_PASSWORD')
+def uploadKeyAlias = System.getenv('MLP_UPLOAD_KEY_ALIAS')
+def uploadKeyPassword = System.getenv('MLP_UPLOAD_KEY_PASSWORD')
+def hasUploadSigning = [uploadStoreFile, uploadStorePassword, uploadKeyAlias, uploadKeyPassword].every { it }
+
 android {
     namespace 'com.mlpmobile'
     compileSdk 36
@@ -12,13 +18,31 @@ android {
         versionName '3.1.0'
         testInstrumentationRunner 'android.test.InstrumentationTestRunner'
     }
+    if (hasUploadSigning) {
+        signingConfigs {
+            release {
+                storeFile file(uploadStoreFile)
+                storePassword uploadStorePassword
+                keyAlias uploadKeyAlias
+                keyPassword uploadKeyPassword
+            }
+        }
+    }
     // A separate installable preview preserves any Play-signed installation.
     buildTypes {
         debug { applicationIdSuffix '.preview'; versionNameSuffix '-debug' }
-        release { minifyEnabled false }
+        release {
+            minifyEnabled false
+            if (hasUploadSigning) signingConfig signingConfigs.release
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     useLibrary 'android.test.runner'
     useLibrary 'android.test.base'
 }
 dependencies { testImplementation 'junit:junit:4.13.2' }
+
+tasks.register('verifyReleaseSigning') {
+    doLast { if (!hasUploadSigning) throw new GradleException('Configure the existing MLP_UPLOAD_* signing variables before producing a Play release.') }
+}
+tasks.matching { it.name == 'bundleRelease' }.configureEach { dependsOn 'verifyReleaseSigning' }

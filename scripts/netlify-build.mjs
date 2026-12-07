@@ -31,6 +31,10 @@ if (process.env.RUN_DATABASE_SETUP === "true") {
 }
 
 steps.push(["npx", ["next", "build", "--webpack"]]);
+// Opt-in, one-release catalog reconciliation. No schema reset or blanket deletion.
+if (process.env.MLP_CATALOG_RELEASE === "2026-12-07" && process.env.CONTEXT === "production") {
+  steps.push(["node", ["scripts/sync-verified-catalog.mjs", "--apply"]]);
+}
 
 for (const [command, args] of steps) {
   console.log(`\n> ${command} ${args.join(" ")}`);

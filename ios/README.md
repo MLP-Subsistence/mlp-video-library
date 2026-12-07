@@ -2,19 +2,25 @@
 
 This folder contains the native SwiftUI learning app for Marketplace Literacy.
 
-The app provides a guided 12-step learning path, lesson reflections, a native
-market field workbook, daily goals, learning streaks, completion history,
-search and filters, saved lessons, and offline persistence. The public website
-is not embedded. WebKit is used only for inline YouTube playback inside a native
-lesson screen.
+The public library uses native SwiftUI language/version cards, video-style rows,
+Image Diaries topic menus, searchable native video lists, and inline playback.
+The website is not embedded as the library. WebKit is limited to YouTube playback;
+Educator Studio opens the existing portal in a Safari sheet.
+
+The six-language dictionary is shared with web and Android. Spanish has separate
+Latin America and Bolivia trees. Online videos are part of the general Image
+Diaries list, numbered 21-1 onward; empty Global/Online cards are omitted.
+The bundled metadata catalog supports first-launch offline browsing and is
+refreshed from the live catalog. Video playback still requires internet.
+Existing private learner data remains on device.
 
 ## App Store identifiers
 
 - App Store app: Marketplace Literacy App
 - Apple ID: `6797343611`
 - Bundle ID: `org.marketplaceliteracy.app`
-- Version: `1.0.0`
-- Next prepared build number: `9` (verify against App Store Connect before upload)
+- Version: `1.1.2`
+- Next prepared build number: `15` (verify against App Store Connect before upload)
 
 ## Why this uses XcodeGen
 

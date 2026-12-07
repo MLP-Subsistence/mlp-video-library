@@ -1,4 +1,4 @@
-# Native Android local preview
+# Native Android library
 
 This local Android implementation follows the SwiftUI iOS library at repository commit `f87a1bbb8f0b8be93465ae73a2cdc755721717fb`.
 The original Android WebView source was unavailable, so this is a newly reconstructed Android project, not a modification of recovered Android source. The web and iOS source now also include the shared Image Diaries submenu hierarchy.
@@ -12,9 +12,18 @@ The original Android WebView source was unavailable, so this is a newly reconstr
 - In-app Educator Studio browser with external-link handling and file chooser.
 - Native Back navigation, system-bar/keyboard insets, dark theme and fullscreen clip playback.
 
-Image Diaries now opens three submenus: General Marketplace Literacy, Vocations and Online. Legacy video assignments and cached catalogs are mapped into this hierarchy without database changes. The latest instruction keeps Online as its own submenu; no titles or clip numbering are changed.
+Image Diaries has General Marketplace Literacy and Vocations submenus. Online
+clips are consolidated into General Marketplace Literacy with 21-* numbering.
+Empty format/group cards are omitted. Spanish has separate Latin America and
+Bolivia trees. All three clients share the six-language wording and verified
+catalog; the native app also bundles metadata for first-launch offline browsing.
 
-The debug package is **`com.mlpmobile.preview`**, labeled **MLP Library · Local**, so it installs separately from the Play-signed app. It is debug-signed and is not a Play Store release. The underlying release application ID remains `com.mlpmobile`; release signing and store submission are not configured or authorized in this task.
+The debug package is **`com.mlpmobile.preview`**, labeled **MLP Library · Local**.
+The production package remains **`com.mlpmobile`**, version **3.1.0 (12)**.
+Release signing uses the existing upload key through `MLP_UPLOAD_STORE_FILE`,
+`MLP_UPLOAD_STORE_PASSWORD`, `MLP_UPLOAD_KEY_ALIAS`, `MLP_UPLOAD_KEY_PASSWORD`.
+`bundleRelease` refuses to run without all four variables. Never commit keys or
+passwords. The release upload certificate must match the existing Play app.
 
 ## Build on Windows
 
@@ -44,6 +53,6 @@ Install the app and `app/build/outputs/apk/androidTest/debug/app-debug-androidTe
 adb shell am instrument -w -r com.mlpmobile.preview.test/android.test.InstrumentationTestRunner
 ```
 
-The flow test exercises the real catalog, language/format navigation, inline player creation, search empty state and French labels. This does not certify every video, physical devices, or authenticated Studio uploads.
+The flow test exercises the bundled release catalog, language/format navigation, inline player creation, search empty state and French labels. This does not certify every video, physical devices, or authenticated Studio uploads.
 
 Implementation references: [Android WebView](https://developer.android.com/reference/android/webkit/WebView), [YouTube embedded player identity](https://developers.google.com/youtube/terms/required-minimum-functionality), and [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference).

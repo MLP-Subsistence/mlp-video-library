@@ -1,5 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="MLP Library · Local">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application android:label="MLP Library · Local" tools:replace="android:label">
         <uses-library android:name="android.test.runner" android:required="false" />
         <uses-library android:name="android.test.base" android:required="false" />
     </application>
