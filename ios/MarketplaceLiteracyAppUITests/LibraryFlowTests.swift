@@ -78,7 +78,12 @@ final class LibraryFlowTests: XCTestCase {
         assertSinglePlaylistPlayer()
         capture("inline-next-clip")
         let firstResource = app.buttons[firstResourceID]
-        for _ in 0..<4 where !firstResource.isHittable { app.swipeDown() }
+        // XCTest can report a row beneath the translucent navigation bar as
+        // hittable. Bring its entire title below that bar before tapping.
+        for _ in 0..<4 {
+            if firstResource.isHittable && firstResource.frame.minY > app.navigationBars.firstMatch.frame.maxY + 8 { break }
+            app.collectionViews.firstMatch.swipeDown()
+        }
         firstResource.tap()
         let firstPosition = NSPredicate(format: "label BEGINSWITH %@", "Video 1 of ")
         let returnedToFirst = XCTNSPredicateExpectation(predicate: firstPosition, object: app.staticTexts["playlist-position"])
