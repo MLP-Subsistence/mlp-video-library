@@ -81,8 +81,8 @@ final class LibraryFlowTests: XCTestCase {
         for _ in 0..<4 where !firstResource.isHittable { app.swipeDown() }
         firstResource.tap()
         let firstPosition = NSPredicate(format: "label BEGINSWITH %@", "Video 1 of ")
-        expectation(for: firstPosition, evaluatedWith: app.staticTexts["playlist-position"])
-        waitForExpectations(timeout: 10)
+        let returnedToFirst = XCTNSPredicateExpectation(predicate: firstPosition, object: app.staticTexts["playlist-position"])
+        XCTAssertEqual(XCTWaiter.wait(for: [returnedToFirst], timeout: 10), .completed)
         assertSinglePlaylistPlayer()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["image-diaries-group-Vocations"].waitForExistence(timeout: 10))
