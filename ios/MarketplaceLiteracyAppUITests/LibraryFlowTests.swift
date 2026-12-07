@@ -21,9 +21,10 @@ final class LibraryFlowTests: XCTestCase {
         XCTAssertFalse(app.tabBars.buttons["Saved"].exists)
         capture("library-light")
         app.buttons["educator-studio"].tap()
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15))
+        let dismissStudio = app.buttons.matching(NSPredicate(format: "identifier IN %@", ["Close", "Done"])).firstMatch
+        XCTAssertTrue(dismissStudio.waitForExistence(timeout: 15))
         capture("educator-studio")
-        app.buttons["Done"].tap()
+        dismissStudio.tap()
         XCTAssertTrue(app.buttons["language-English"].exists)
     }
 
@@ -55,7 +56,7 @@ final class LibraryFlowTests: XCTestCase {
         XCTAssertFalse(app.navigationBars["Video"].exists)
         XCTAssertTrue(app.staticTexts["playlist-position"].label.hasPrefix("Video 1 of "))
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 15))
-        XCTAssertEqual(app.webViews.matching(identifier: "youtube-web-player").count, 1)
+        assertSinglePlaylistPlayer()
         XCTAssertTrue(resource.exists)
         XCTAssertFalse(app.buttons["Save lesson"].exists)
         XCTAssertFalse(app.staticTexts["Turn this lesson into action"].exists)
@@ -73,12 +74,12 @@ final class LibraryFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["playlist-position"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["playlist-position"].label.hasPrefix("Video 2 of "))
         XCTAssertFalse(app.navigationBars["Video"].exists)
-        XCTAssertEqual(app.webViews.matching(identifier: "youtube-web-player").count, 1)
+        assertSinglePlaylistPlayer()
         capture("inline-next-clip")
         if !resource.isHittable { app.swipeDown() }
         resource.tap()
         XCTAssertTrue(app.staticTexts["playlist-position"].label.hasPrefix("Video 1 of "))
-        XCTAssertEqual(app.webViews.matching(identifier: "youtube-web-player").count, 1)
+        assertSinglePlaylistPlayer()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["image-diaries-group-Vocations"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -146,6 +147,14 @@ final class LibraryFlowTests: XCTestCase {
         XCTAssertTrue(app.buttons["image-diaries-group-Vocations"].exists)
         XCTAssertFalse(app.buttons["image-diaries-group-Online"].exists)
         capture("french-submenus")
+    }
+
+    private func assertSinglePlaylistPlayer() {
+        // WebKit exposes its page and YouTube iframe as separate web views.
+        // Count the native player controls rather than those nested documents.
+        XCTAssertEqual(app.buttons.matching(identifier: "next-clip").count, 1)
+        XCTAssertEqual(app.staticTexts.matching(identifier: "playlist-position").count, 1)
+        XCTAssertTrue(app.webViews.firstMatch.exists)
     }
 
     private func capture(_ name: String) {
