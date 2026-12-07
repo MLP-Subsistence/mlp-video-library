@@ -230,6 +230,8 @@ private struct SpanishVersionsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(ui.text("languageResources")).font(.largeTitle.bold())
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 LibraryEyebrow(text: ui.text("chooseVersion"))
                 ForEach(LibraryHierarchy.spanishVersions, id: \.self) { version in
                     NavigationLink {
@@ -267,6 +269,8 @@ private struct LanguageFormatsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(ui.text("languageResources"))
                     .font(.largeTitle.bold())
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .foregroundStyle(LibraryStyle.ink)
                 if let region { Text(ui.formatName(region)).font(.title3.bold()).foregroundStyle(LibraryStyle.rust) }
                 Text(ui.text("selectFormat"))
@@ -321,6 +325,8 @@ private struct ImageDiaryGroupsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(ui.formatName(LibraryHierarchy.imageDiaries))
                     .font(.largeTitle.bold()).foregroundStyle(LibraryStyle.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 LibraryEyebrow(text: ui.text("chooseGroup"))
                 ForEach(availableGroups, id: \.self) { group in
                     NavigationLink {
