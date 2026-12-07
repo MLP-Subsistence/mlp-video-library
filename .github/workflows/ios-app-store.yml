@@ -100,6 +100,12 @@ jobs:
           APP_PATH="$RUNNER_TEMP/MLPDerivedData/Build/Products/Debug-iphonesimulator/Marketplace Literacy App.app"
           test -d "$APP_PATH"
           xcrun simctl install "$DEVICE_ID" "$APP_PATH"
+          # Navigation tests launch the app themselves. Avoid repeated WebKit/Safari
+          # launches before XCTest initializes Accessibility on a small hosted Mac.
+          if [ "${{ inputs.run_navigation_tests }}" = "true" ]; then
+            mkdir -p "$RUNNER_TEMP/ios-screenshots"
+            exit 0
+          fi
           xcrun simctl launch "$DEVICE_ID" org.marketplaceliteracy.app
           sleep 20
           mkdir -p "$RUNNER_TEMP/ios-screenshots"

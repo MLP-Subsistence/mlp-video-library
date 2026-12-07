@@ -49,6 +49,7 @@ final class LibraryFlowTests: XCTestCase {
         general.tap()
         let resource = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "resource-")).firstMatch
         XCTAssertTrue(resource.waitForExistence(timeout: 15))
+        let firstResourceID = resource.identifier
         XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", "imported from YouTube")).firstMatch.exists)
         capture("image-diaries-titles")
         resource.tap()
@@ -76,9 +77,12 @@ final class LibraryFlowTests: XCTestCase {
         XCTAssertFalse(app.navigationBars["Video"].exists)
         assertSinglePlaylistPlayer()
         capture("inline-next-clip")
-        if !resource.isHittable { app.swipeDown() }
-        resource.tap()
-        XCTAssertTrue(app.staticTexts["playlist-position"].label.hasPrefix("Video 1 of "))
+        let firstResource = app.buttons[firstResourceID]
+        for _ in 0..<4 where !firstResource.isHittable { app.swipeDown() }
+        firstResource.tap()
+        let firstPosition = NSPredicate(format: "label BEGINSWITH %@", "Video 1 of ")
+        expectation(for: firstPosition, evaluatedWith: app.staticTexts["playlist-position"])
+        waitForExpectations(timeout: 10)
         assertSinglePlaylistPlayer()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["image-diaries-group-Vocations"].waitForExistence(timeout: 10))
