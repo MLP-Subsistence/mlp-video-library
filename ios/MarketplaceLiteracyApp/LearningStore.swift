@@ -9,6 +9,7 @@ struct Lesson: Codable, Hashable, Identifiable {
     let resourceType: String
     let format: String
     let submenu: String?
+    let region: String?
     let category: String
     let duration: String?
     let tags: String
@@ -105,6 +106,7 @@ final class LearningStore: ObservableObject {
         dailyGoal = max(1, defaults.integer(forKey: Keys.dailyGoal))
         if defaults.object(forKey: Keys.dailyGoal) == nil { dailyGoal = 1 }
         loadCachedCatalog()
+        if lessons.isEmpty || defaults.bool(forKey: "useBundledCatalogForUITests") { loadBundledCatalog() }
     }
 
     var availableLanguages: [String] {
@@ -208,6 +210,9 @@ final class LearningStore: ObservableObject {
     }
 
     func refresh() async {
+        #if DEBUG
+        if defaults.bool(forKey: "useBundledCatalogForUITests") { return }
+        #endif
         guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
@@ -239,6 +244,14 @@ final class LearningStore: ObservableObject {
     private var cacheFile: URL? {
         guard let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
         return directory.appendingPathComponent("learning-catalog-v1.json")
+    }
+
+    private func loadBundledCatalog() {
+        guard let url = Bundle.main.url(forResource: "LibraryCatalog", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let catalog = try? decoder.decode(Catalog.self, from: data), catalog.version == 1 else { return }
+        lessons = catalog.lessons
+        isUsingCachedCatalog = true
     }
 
     private func loadCachedCatalog() {

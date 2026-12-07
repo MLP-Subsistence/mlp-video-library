@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.mlpmobile'
+    compileSdk 36
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'com.mlpmobile'
+        minSdk 24
+        targetSdk 36
+        versionCode 12
+        versionName '3.1.0'
+        testInstrumentationRunner 'android.test.InstrumentationTestRunner'
+    }
+    // A separate installable preview preserves any Play-signed installation.
+    buildTypes {
+        debug { applicationIdSuffix '.preview'; versionNameSuffix '-debug' }
+        release { minifyEnabled false }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    useLibrary 'android.test.runner'
+    useLibrary 'android.test.base'
+}
+dependencies { testImplementation 'junit:junit:4.13.2' }

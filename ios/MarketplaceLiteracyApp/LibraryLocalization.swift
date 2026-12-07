@@ -30,7 +30,7 @@ struct LibraryLocalization {
     func resourceCount(_ count: Int) -> String { text(count == 1 ? "resourceOne" : "resourcesMany", count) }
     func resourceHeading(_ count: Int) -> String { "\(text("resources")) (\(count))" }
     func formatName(_ name: String) -> String {
-        let keys = ["Image Diaries": "imageDiaries", "Doodle": "doodle", "Animation": "animation",
+        let keys = ["Image Diaries": "imageDiaries", "Latin America": "latinAmerica", "Bolivia": "bolivia", "General Marketplace Literacy": "generalMarketplaceLiteracy", "Doodle": "doodle", "Animation": "animation",
                     "VideoScribe": "videoScribe", "Global": "global", "Vocations": "vocations", "Online": "online"]
         return keys[name].map { text($0) } ?? name
     }

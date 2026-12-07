@@ -6,6 +6,7 @@ final class LibraryFlowTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        app.launchArguments = ["-selectedLearningLanguageV1", "English", "-useBundledCatalogForUITests", "YES"]
         app.launch()
     }
 
@@ -31,13 +32,21 @@ final class LibraryFlowTests: XCTestCase {
         let english = app.buttons["language-English"]
         XCTAssertTrue(english.waitForExistence(timeout: 30))
         english.tap()
-        XCTAssertTrue(app.staticTexts["English Resources"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["SELECT RESOURCE FORMAT"].exists)
+        XCTAssertTrue(app.staticTexts["Videos in English"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Choose a video style"].exists)
         XCTAssertFalse(app.images["LanguageEnglish"].exists)
         let format = app.buttons["format-Image Diaries"]
         XCTAssertTrue(format.waitForExistence(timeout: 30))
         capture("english-formats")
         format.tap()
+        XCTAssertFalse(app.buttons["format-Vocations"].exists)
+        XCTAssertFalse(app.buttons["format-Online"].exists)
+        let general = app.buttons["image-diaries-group-General Marketplace Literacy"]
+        XCTAssertTrue(general.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["image-diaries-group-Vocations"].exists)
+        XCTAssertFalse(app.buttons["image-diaries-group-Online"].exists)
+        capture("image-diaries-submenus")
+        general.tap()
         let resource = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "resource-")).firstMatch
         XCTAssertTrue(resource.waitForExistence(timeout: 15))
         XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", "imported from YouTube")).firstMatch.exists)
@@ -45,7 +54,7 @@ final class LibraryFlowTests: XCTestCase {
         resource.tap()
         XCTAssertTrue(app.buttons["next-clip"].waitForExistence(timeout: 5), "The first title tap must expand its player inside the list.")
         XCTAssertFalse(app.navigationBars["Video"].exists)
-        XCTAssertTrue(app.staticTexts["playlist-position"].label.hasPrefix("Clip 1 of "))
+        XCTAssertTrue(app.staticTexts["playlist-position"].label.hasPrefix("Video 1 of "))
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 15))
         XCTAssertEqual(app.webViews.count, 1)
         XCTAssertTrue(resource.exists)
@@ -63,26 +72,28 @@ final class LibraryFlowTests: XCTestCase {
         capture("inline-first-clip")
         app.buttons["next-clip"].tap()
         XCTAssertTrue(app.staticTexts["playlist-position"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["playlist-position"].label.hasPrefix("Clip 2 of "))
+        XCTAssertTrue(app.staticTexts["playlist-position"].label.hasPrefix("Video 2 of "))
         XCTAssertFalse(app.navigationBars["Video"].exists)
         XCTAssertEqual(app.webViews.count, 1)
         capture("inline-next-clip")
         if !resource.isHittable { app.swipeDown() }
         resource.tap()
-        XCTAssertTrue(app.staticTexts["playlist-position"].label.hasPrefix("Clip 1 of "))
+        XCTAssertTrue(app.staticTexts["playlist-position"].label.hasPrefix("Video 1 of "))
         XCTAssertEqual(app.webViews.count, 1)
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.staticTexts["English Resources"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["image-diaries-group-Vocations"].waitForExistence(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["Videos in English"].waitForExistence(timeout: 10))
     }
 
     func testSearchOpensVideo() {
         app.tabBars.buttons["Search"].tap()
-        XCTAssertTrue(app.navigationBars["Search Resources"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Search videos"].waitForExistence(timeout: 10))
         let resource = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "resource-")).firstMatch
         XCTAssertTrue(resource.waitForExistence(timeout: 30))
         resource.tap()
         XCTAssertTrue(app.buttons["next-clip"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.navigationBars["Search Resources"].exists)
+        XCTAssertTrue(app.navigationBars["Search videos"].exists)
         XCTAssertFalse(app.navigationBars["Video"].exists)
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 15))
     }
@@ -91,11 +102,14 @@ final class LibraryFlowTests: XCTestCase {
         let english = app.buttons["language-English"]
         XCTAssertTrue(english.waitForExistence(timeout: 30))
         english.tap()
-        for name in ["Image Diaries", "Doodle", "Animation", "VideoScribe", "Vocations"] {
+        for name in ["Image Diaries", "Doodle", "Animation", "VideoScribe"] {
             let format = app.buttons["format-\(name)"]
             XCTAssertTrue(format.waitForExistence(timeout: 30))
             if !format.isHittable { app.swipeUp() }
             format.tap()
+            if name == "Image Diaries" {
+                app.buttons["image-diaries-group-General Marketplace Literacy"].tap()
+            }
             let resource = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "resource-")).firstMatch
             XCTAssertTrue(resource.waitForExistence(timeout: 10))
             resource.tap()
@@ -103,8 +117,36 @@ final class LibraryFlowTests: XCTestCase {
             XCTAssertFalse(app.navigationBars["Video"].exists)
             XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 15))
             app.navigationBars.buttons.element(boundBy: 0).tap()
-            XCTAssertTrue(app.staticTexts["English Resources"].waitForExistence(timeout: 10))
+            if name == "Image Diaries" { app.navigationBars.buttons.element(boundBy: 0).tap() }
+            XCTAssertTrue(app.staticTexts["Videos in English"].waitForExistence(timeout: 10))
         }
+    }
+
+    func testSpanishBoliviaHasItsOwnTree() {
+        app.buttons["language-Spanish"].tap()
+        let bolivia = app.buttons["spanish-version-Bolivia"]
+        XCTAssertTrue(bolivia.waitForExistence(timeout: 10))
+        capture("spanish-versions")
+        bolivia.tap()
+        app.buttons["format-Image Diaries"].tap()
+        XCTAssertFalse(app.buttons["image-diaries-group-Vocations"].exists)
+        app.buttons["image-diaries-group-General Marketplace Literacy"].tap()
+        let first = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "resource-")).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        XCTAssertTrue(first.label.contains("Bolivia"))
+        capture("spanish-bolivia-clips")
+    }
+
+    func testFrenchUsesPlainLanguage() {
+        app.buttons["language-French"].tap()
+        XCTAssertTrue(app.staticTexts["Vidéos en français"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Quel type de vidéo souhaitez-vous regarder ?"].exists)
+        XCTAssertTrue(app.buttons["format-Image Diaries"].label.contains("Vidéos à partir de photos"))
+        XCTAssertFalse(app.buttons["format-Global"].exists)
+        app.buttons["format-Image Diaries"].tap()
+        XCTAssertTrue(app.buttons["image-diaries-group-Vocations"].exists)
+        XCTAssertFalse(app.buttons["image-diaries-group-Online"].exists)
+        capture("french-submenus")
     }
 
     private func capture(_ name: String) {

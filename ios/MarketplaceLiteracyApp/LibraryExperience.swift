@@ -48,18 +48,20 @@ private struct LibraryFormat {
 }
 
 private struct LibraryBrand: View {
+    @Environment(\.libraryLanguage) private var uiLanguage
+    private var ui: LibraryLocalization { LibraryLocalization(language: uiLanguage) }
     var body: some View {
         HStack(spacing: 8) {
             Image("BrandIcon")
                 .resizable()
                 .frame(width: 30, height: 30)
                 .clipShape(RoundedRectangle(cornerRadius: 7))
-            Text("MLP Video Library")
+            Text(ui.text("siteTitle"))
                 .font(.headline)
                 .foregroundStyle(LibraryStyle.ink)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("MLP Video Library")
+        .accessibilityLabel(ui.text("siteTitle"))
         .accessibilityIdentifier("library-brand")
     }
 }
@@ -140,7 +142,13 @@ struct LibraryHomeView: View {
 
                     ForEach(LibraryLanguage.all) { language in
                         NavigationLink {
-                            LanguageFormatsView(store: store, language: language)
+                            Group {
+                                if language.name == "Spanish" {
+                                    SpanishVersionsView(store: store, language: language)
+                                } else {
+                                    LanguageFormatsView(store: store, language: language)
+                                }
+                            }
                                 .environment(\.libraryLanguage, language.name)
                                 .onAppear { store.selectedLanguage = language.name }
                         } label: {
@@ -213,13 +221,43 @@ private struct LibraryLanguageCard: View {
     }
 }
 
-private struct LanguageFormatsView: View {
+private struct SpanishVersionsView: View {
     @ObservedObject var store: LearningStore
     let language: LibraryLanguage
     private var ui: LibraryLocalization { LibraryLocalization(language: language.name) }
 
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(ui.text("languageResources")).font(.largeTitle.bold())
+                LibraryEyebrow(text: ui.text("chooseVersion"))
+                ForEach(LibraryHierarchy.spanishVersions, id: \.self) { version in
+                    NavigationLink {
+                        LanguageFormatsView(store: store, language: language, region: version)
+                    } label: {
+                        FormatCard(format: LibraryFormat(name: version, imageName: "FormatImageDiaries", description: ""),
+                                   count: store.lessons.filter { $0.language == language.name && LibraryHierarchy.matchesRegion($0, version) }.count)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("spanish-version-\(version)")
+                }
+            }.padding(20)
+        }
+        .background(LibraryStyle.canvas)
+        .refreshable { await store.refresh() }
+        .toolbar { ToolbarItem(placement: .principal) { LibraryBrand() } }
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct LanguageFormatsView: View {
+    @ObservedObject var store: LearningStore
+    let language: LibraryLanguage
+    var region: String? = nil
+    private var ui: LibraryLocalization { LibraryLocalization(language: language.name) }
+
     private var formatNames: [String] {
-        let available = Set(store.lessons.filter { $0.language == language.name }.map(\.format))
+        let available = Set(store.lessons.filter { $0.language == language.name && LibraryHierarchy.matchesRegion($0, region) }.map { LibraryHierarchy.format($0) })
         let standard = LibraryFormat.all.map(\.name).filter { available.contains($0) }
         return standard + available.subtracting(standard).sorted()
     }
@@ -230,7 +268,11 @@ private struct LanguageFormatsView: View {
                 Text(ui.text("languageResources"))
                     .font(.largeTitle.bold())
                     .foregroundStyle(LibraryStyle.ink)
-                LibraryEyebrow(text: ui.text("selectFormat"))
+                if let region { Text(ui.formatName(region)).font(.title3.bold()).foregroundStyle(LibraryStyle.rust) }
+                Text(ui.text("selectFormat"))
+                    .font(.headline.bold()).foregroundStyle(LibraryStyle.rust)
+                Text(ui.text("videoStyleHelp"))
+                    .font(.subheadline.weight(.regular)).foregroundStyle(.secondary)
 
                 if formatNames.isEmpty {
                     ContentUnavailableView(ui.text("unavailable"), systemImage: "wifi.exclamationmark",
@@ -238,14 +280,62 @@ private struct LanguageFormatsView: View {
                 } else {
                     ForEach(formatNames, id: \.self) { name in
                         NavigationLink {
-                            FormatResourcesView(store: store, language: language, format: name)
+                            if name == LibraryHierarchy.imageDiaries {
+                                ImageDiaryGroupsView(store: store, language: language, region: region)
+                            } else {
+                                FormatResourcesView(store: store, language: language, format: name, region: region)
+                            }
                         } label: {
                             FormatCard(format: LibraryFormat.details(for: name),
-                                       count: store.lessons.filter { $0.language == language.name && $0.format == name }.count)
+                                       count: store.lessons.filter { $0.language == language.name && LibraryHierarchy.matchesRegion($0, region) && LibraryHierarchy.contains($0, format: name) }.count)
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("format-\(name)")
                     }
+                }
+            }
+            .padding(20)
+        }
+        .background(LibraryStyle.canvas)
+        .refreshable { await store.refresh() }
+        .toolbar { ToolbarItem(placement: .principal) { LibraryBrand() } }
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct ImageDiaryGroupsView: View {
+    @ObservedObject var store: LearningStore
+    let language: LibraryLanguage
+    var region: String? = nil
+    private var ui: LibraryLocalization { LibraryLocalization(language: language.name) }
+
+    private var availableGroups: [String] {
+        LibraryHierarchy.groups.filter { group in store.lessons.contains {
+            $0.language == language.name && LibraryHierarchy.matchesRegion($0, region) &&
+            LibraryHierarchy.contains($0, format: LibraryHierarchy.imageDiaries, group: group)
+        } }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(ui.formatName(LibraryHierarchy.imageDiaries))
+                    .font(.largeTitle.bold()).foregroundStyle(LibraryStyle.ink)
+                LibraryEyebrow(text: ui.text("chooseGroup"))
+                ForEach(availableGroups, id: \.self) { group in
+                    NavigationLink {
+                        FormatResourcesView(store: store, language: language,
+                                            format: LibraryHierarchy.imageDiaries, group: group, region: region)
+                    } label: {
+                        FormatCard(format: group == LibraryHierarchy.general
+                                   ? LibraryFormat(name: group, imageName: "FormatImageDiaries", description: "")
+                                   : LibraryFormat.details(for: group),
+                                   count: store.lessons.filter {
+                                       $0.language == language.name && LibraryHierarchy.matchesRegion($0, region) && LibraryHierarchy.contains($0, format: LibraryHierarchy.imageDiaries, group: group)
+                                   }.count)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("image-diaries-group-\(group)")
                 }
             }
             .padding(20)
@@ -288,12 +378,14 @@ private struct FormatResourcesView: View {
     @ObservedObject var store: LearningStore
     let language: LibraryLanguage
     let format: String
+    var group: String? = nil
+    var region: String? = nil
     @State private var searchText = ""
     @State private var selectedID: String?
     private var ui: LibraryLocalization { LibraryLocalization(language: language.name) }
 
     private var formatLessons: [Lesson] {
-        store.lessons.filter { $0.language == language.name && $0.format == format }
+        store.lessons.filter { $0.language == language.name && LibraryHierarchy.matchesRegion($0, region) && LibraryHierarchy.contains($0, format: format, group: group) }
     }
 
     private var visibleLessons: [Lesson] {
@@ -309,7 +401,7 @@ private struct FormatResourcesView: View {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
                     LibraryEyebrow(text: "\(language.nativeName) / \(ui.formatName(format))")
-                    Text(ui.formatName(format)).font(.title.bold()).foregroundStyle(LibraryStyle.ink)
+                    Text(ui.formatName(group ?? format)).font(.title.bold()).foregroundStyle(LibraryStyle.ink)
                     Text(ui.text("publishedResources", formatLessons.count))
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
@@ -327,7 +419,7 @@ private struct FormatResourcesView: View {
         }
         .scrollContentBackground(.hidden)
         .background(LibraryStyle.canvas)
-        .searchable(text: $searchText, prompt: ui.text("searchFormat", ui.formatName(format)))
+        .searchable(text: $searchText, prompt: ui.text("searchFormat", ui.formatName(group ?? format)))
         .refreshable { await store.refresh() }
         .toolbar { ToolbarItem(placement: .principal) { LibraryBrand() } }
         .navigationBarTitleDisplayMode(.inline)

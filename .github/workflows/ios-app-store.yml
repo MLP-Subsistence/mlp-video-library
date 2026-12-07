@@ -6,7 +6,7 @@ on:
       build_number:
         description: "App Store build number"
         required: true
-        default: "14"
+        default: "15"
       upload_to_app_store:
         description: "Upload archive to App Store Connect"
         required: true
@@ -129,7 +129,7 @@ jobs:
 
       - name: Test library navigation and capture resource player
         if: ${{ inputs.upload_to_app_store != 'true' && inputs.run_navigation_tests }}
-        timeout-minutes: 5
+        timeout-minutes: 12
         run: |
           DEVICE_ID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=[d for group in json.load(sys.stdin)["devices"].values() for d in group if "iPhone" in d["name"] and d.get("isAvailable", True)]; chosen=next((d for d in devices if d["name"] == "iPhone 17 Pro Max"), devices[0] if devices else None); print(chosen["udid"] if chosen else "")')"
           xcodebuild \

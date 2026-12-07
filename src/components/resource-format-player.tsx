@@ -1,6 +1,8 @@
 "use client";
+import { libraryCopy } from "@/lib/library-copy";
 
-import { useMemo, useRef, useState } from "react";
+
+import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ExternalLink, ListVideo, Search, Sparkles } from "lucide-react";
 import { SmartImage } from "@/components/smart-image";
 import { youtubeWatchUrl } from "@/lib/youtube";
@@ -25,15 +27,18 @@ export function ResourceFormatPlayer({
   resources,
   initialResourceId,
   languageName,
+  languageCode = "en",
   format,
   searchTerm
 }: {
   resources: ClipResource[];
   initialResourceId?: string;
   languageName: string;
+  languageCode?: string;
   format: string;
   searchTerm?: string;
 }) {
+  const { text: t, label, description } = libraryCopy(languageCode);
   const playerRef = useRef<HTMLElement | null>(null);
   const [selectedId, setSelectedId] = useState(initialResourceId ?? resources[0]?.id ?? "");
   const selectedIndex = Math.max(0, resources.findIndex((resource) => resource.id === selectedId));
@@ -42,7 +47,6 @@ export function ResourceFormatPlayer({
   const next = selectedIndex >= 0 && selectedIndex < resources.length - 1 ? resources[selectedIndex + 1] : null;
 
   const title = selected?.resourceTitle || selected?.title || "";
-  const clipLabel = useMemo(() => (resources.length === 1 ? "Clip" : "Clips"), [resources.length]);
 
   function chooseClip(resourceId: string, scrollToPlayer = false) {
     setSelectedId(resourceId);
@@ -62,9 +66,9 @@ export function ResourceFormatPlayer({
     return (
       <div className="rounded-2xl bg-white p-10 text-center shadow-sm ring-1 ring-[#edf0f3]">
         <Sparkles className="mx-auto mb-4 size-10 text-[#a64026]" />
-        <h2 className="text-2xl font-extrabold">Future Resources / Coming Soon</h2>
+        <h2 className="text-2xl font-extrabold">{t("noMatches")}</h2>
         <p className="mx-auto mt-3 max-w-xl text-[#6b7c8f]">
-          No published clips match this language and resource format yet. Try resetting the search or check back later.
+          {t("emptyHelp")}
         </p>
       </div>
     );
@@ -76,7 +80,7 @@ export function ResourceFormatPlayer({
         <div className="relative mx-auto aspect-video w-full max-w-[calc((100vh-11rem)*16/9)] overflow-hidden bg-black">
           {selected.youtubeVideoId ? (
             <iframe
-              src={`https://www.youtube.com/embed/${selected.youtubeVideoId}`}
+              src={`https://www.youtube.com/embed/${selected.youtubeVideoId}?hl=${languageCode}`}
               title={title}
               className="absolute inset-0 h-full w-full"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -92,33 +96,33 @@ export function ResourceFormatPlayer({
           <div className="mb-4 flex flex-wrap gap-2">
             <span className="mlp-badge">{languageName}</span>
             <span className="mlp-soft-badge">{format}</span>
-            {selected.resourceSubmenu && <span className="mlp-soft-badge">{selected.resourceSubmenu}</span>}
-            <span className="mlp-soft-badge">{selected.resourceType}</span>
+            {selected.resourceSubmenu && <span className="mlp-soft-badge">{label(selected.resourceSubmenu)}</span>}
+            <span className="mlp-soft-badge">{label(selected.resourceType)}</span>
           </div>
           <h1 className="text-2xl font-extrabold sm:text-3xl">{title}</h1>
-          {selected.description && <p className="mt-3 leading-relaxed text-[#526579]">{selected.description}</p>}
+          {selected.description && <p className="mt-3 leading-relaxed text-[#526579]">{description(selected.description)}</p>}
           <div className="mt-5 grid gap-3 sm:flex sm:flex-wrap">
             {previous ? (
               <button type="button" onClick={() => chooseClip(previous.id)} className="mlp-btn-outline w-full sm:w-auto">
-                <ArrowLeft className="size-4" /> Previous Clip
+                <ArrowLeft className="size-4" /> {t("previousClip")}
               </button>
             ) : (
               <span className="mlp-btn-outline w-full opacity-50 sm:w-auto" aria-disabled="true">
-                <ArrowLeft className="size-4" /> Previous Clip
+                <ArrowLeft className="size-4" /> {t("previousClip")}
               </span>
             )}
             {next ? (
               <button type="button" onClick={() => chooseClip(next.id)} className="mlp-btn-primary w-full sm:w-auto">
-                Next Clip <ArrowRight className="size-4" />
+                {t("nextClip")} <ArrowRight className="size-4" />
               </button>
             ) : (
               <span className="mlp-btn-primary w-full opacity-50 sm:w-auto" aria-disabled="true">
-                Next Clip <ArrowRight className="size-4" />
+                {t("nextClip")} <ArrowRight className="size-4" />
               </span>
             )}
             {selected.youtubeVideoId && (
               <a href={youtubeWatchUrl(selected.youtubeVideoId)} target="_blank" rel="noreferrer" className="mlp-btn-outline w-full sm:w-auto">
-                <ExternalLink className="size-4" /> Open on YouTube
+                <ExternalLink className="size-4" /> {t("openYouTube")}
               </a>
             )}
           </div>
@@ -129,15 +133,15 @@ export function ResourceFormatPlayer({
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="flex items-center gap-2 text-xl font-extrabold">
-              <ListVideo className="size-5 text-[#a64026]" /> {clipLabel} in {format}
+              <ListVideo className="size-5 text-[#a64026]" /> {t("clipsIn", format)}
             </h2>
             <p className="mt-1 text-sm text-[#6b7c8f]">
-              {resources.length} published clip{resources.length === 1 ? "" : "s"} available in {languageName}
+              {t("availableClips", resources.length)}
             </p>
           </div>
           {searchTerm && (
             <span className="inline-flex items-center gap-2 rounded-full bg-[#f7f8fa] px-3 py-1 text-xs font-bold text-[#526579]">
-              <Search className="size-3" /> Filtered
+              <Search className="size-3" /> {t("filtered")}
             </span>
           )}
         </div>
@@ -164,7 +168,7 @@ export function ResourceFormatPlayer({
                     <span className="line-clamp-2 font-extrabold leading-snug text-[#243447] group-hover:text-[#a64026]">
                       {index + 1}. {resource.resourceTitle || resource.title}
                     </span>
-                    <span className="mt-1 block text-xs font-semibold text-[#6b7c8f]">{resource.resourceType}</span>
+                    <span className="mt-1 block text-xs font-semibold text-[#6b7c8f]">{label(resource.resourceType)}</span>
                     {resource.duration && <span className="mt-1 block text-xs font-semibold text-[#6b7c8f]">{resource.duration}</span>}
                   </span>
                 </span>

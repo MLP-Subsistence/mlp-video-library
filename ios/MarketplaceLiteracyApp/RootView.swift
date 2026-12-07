@@ -34,18 +34,21 @@ private struct ResourceSearchView: View {
     @State private var searchText = ""
     @State private var language = "All languages"
     @State private var format = "All formats"
+    @State private var group = "All groups"
+    @State private var version = "All versions"
     @State private var selectedID: String?
     @Environment(\.libraryLanguage) private var uiLanguage
     private var ui: LibraryLocalization { LibraryLocalization(language: uiLanguage) }
 
     private var formats: [String] {
-        Array(Set(store.lessons.filter { language == "All languages" || $0.language == language }.map(\.format))).sorted()
+        Array(Set(store.lessons.filter { (language == "All languages" || $0.language == language) && LibraryHierarchy.matchesRegion($0, language == "Spanish" && version != "All versions" ? version : nil) }.map { LibraryHierarchy.format($0) })).sorted()
     }
 
     private var visibleLessons: [Lesson] {
         store.lessons.filter { lesson in
             (language == "All languages" || lesson.language == language) &&
-            (format == "All formats" || lesson.format == format) &&
+            LibraryHierarchy.matchesRegion(lesson, language == "Spanish" && version != "All versions" ? version : nil) &&
+            (format == "All formats" || LibraryHierarchy.contains(lesson, format: format, group: group == "All groups" ? nil : group)) &&
             (searchText.isEmpty || [lesson.title, lesson.tags, lesson.category, lesson.submenu ?? ""]
                 .contains { $0.localizedCaseInsensitiveContains(searchText) })
         }
@@ -65,9 +68,21 @@ private struct ResourceSearchView: View {
                     Text(ui.text("allLanguages")).tag("All languages")
                     ForEach(store.availableLanguages, id: \.self) { Text(LibraryLocalization.nativeName(for: $0)).tag($0) }
                 }
+                if language == "Spanish" {
+                    Picker(ui.text("chooseVersion"), selection: $version) {
+                        Text(ui.text("allVersions")).tag("All versions")
+                        ForEach(LibraryHierarchy.spanishVersions, id: \.self) { Text(ui.formatName($0)).tag($0) }
+                    }
+                }
                 Picker(ui.text("format"), selection: $format) {
                     Text(ui.text("allFormats")).tag("All formats")
                     ForEach(formats, id: \.self) { Text(ui.formatName($0)).tag($0) }
+                }
+                if format == LibraryHierarchy.imageDiaries {
+                    Picker(ui.text("chooseGroup"), selection: $group) {
+                        Text(ui.text("allGroups")).tag("All groups")
+                        ForEach(LibraryHierarchy.groups, id: \.self) { Text(ui.formatName($0)).tag($0) }
+                    }
                 }
             }
 
@@ -86,8 +101,11 @@ private struct ResourceSearchView: View {
         .refreshable { await store.refresh() }
         .onChange(of: language) { _, value in
             format = "All formats"
+            group = "All groups"
+            version = "All versions"
             if value != "All languages" { store.selectedLanguage = value }
         }
+        .onChange(of: format) { _, _ in group = "All groups" }
         .onChange(of: selectedID) { _, id in
             guard let id else { return }
             DispatchQueue.main.async {

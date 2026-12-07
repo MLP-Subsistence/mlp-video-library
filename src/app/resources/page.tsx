@@ -42,7 +42,7 @@ export default async function ResourcesPage() {
                   <h2 className="text-xl font-extrabold sm:text-2xl">{language.name}</h2>
                   <ArrowRight className="size-5 text-[#a64026]" />
                 </div>
-                <p className="mt-2 text-sm text-[#6b7c8f]">{resourceCountByLanguage.get(language.id) ?? 0} resources</p>
+                <p className="mt-2 text-sm text-[#6b7c8f]">{resourceCountByLanguage.get(language.id) ?? 0} videos</p>
               </div>
             </Link>
           ))}

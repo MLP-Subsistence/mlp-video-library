@@ -1,8 +1,10 @@
+import { libraryCopy } from "@/lib/library-copy";
 import Link from "next/link";
 import { Circle, Globe, GraduationCap, Play } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 
-export async function PublicFooter() {
+export async function PublicFooter({ languageCode = "en" }: { languageCode?: string } = {}) {
+  const { text: t } = libraryCopy(languageCode);
   const settings = await prisma.settings.findUnique({ where: { id: 1 } });
   return (
     <>
@@ -13,34 +15,36 @@ export async function PublicFooter() {
           <div>
             <div className="mb-4 flex items-center gap-2 text-lg font-extrabold">
               <GraduationCap className="size-5" />{" "}
-              {settings?.siteTitle ?? "MLP Video Library"}
+              {languageCode === "en" ? settings?.siteTitle ?? t("siteTitle") : t("siteTitle")}
             </div>
             <p className="max-w-md text-[15px] leading-relaxed text-white/90 sm:text-base">
-              {settings?.footerText ?? settings?.siteDescription}
+              {languageCode === "en" ? settings?.footerText ?? settings?.siteDescription : t("footerDescription")}
             </p>
           </div>
           <div>
-            <h3 className="mb-4 text-lg font-extrabold">Resources</h3>
+            <h3 className="mb-4 text-lg font-extrabold">{t("resources")}</h3>
             <div className="grid gap-2 text-[15px] leading-relaxed text-white/90 sm:text-base">
               <Link
                 href={
                   settings?.websiteUrl ?? "https://www.marketplaceliteracy.org"
                 }
               >
-                About MLP
+                {t("about")}
               </Link>
-              <Link href="/">Subsistence Marketplaces</Link>
+              <a href="https://subsistence-marketplaces-initiative.netlify.app/">
+                {t("subsistence")}
+              </a>
               <Link
                 href={`mailto:${settings?.contactEmail ?? "admin@marketplaceliteracy.org"}`}
               >
-                Contact Us
+                {t("contact")}
               </Link>
-              <Link href="/privacy">Privacy Policy</Link>
-              <Link href="/terms">Terms of Service</Link>
+              <Link href="/privacy">{t("privacy")}</Link>
+              <Link href="/terms">{t("terms")}</Link>
             </div>
           </div>
           <div>
-            <h3 className="mb-4 text-lg font-extrabold">Connect</h3>
+            <h3 className="mb-4 text-lg font-extrabold">{t("connect")}</h3>
             <div className="flex gap-4">
               <Link href="/" aria-label="Facebook">
                 <Circle className="size-5 fill-white" />
@@ -55,7 +59,7 @@ export async function PublicFooter() {
                 href={
                   settings?.websiteUrl ?? "https://www.marketplaceliteracy.org"
                 }
-                aria-label="Website"
+                aria-label={t("website")}
               >
                 <Globe className="size-5" />
               </Link>

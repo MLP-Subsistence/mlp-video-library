@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { resourceImage } from "@/lib/resource-taxonomy";
+import { libraryPlacement } from "@/lib/library-hierarchy";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,7 @@ export async function GET() {
         resourceType: true,
         resourceFormat: true,
         resourceSubmenu: true,
+        region: true,
         category: true,
         duration: true,
         tags: true,
@@ -54,7 +56,10 @@ export async function GET() {
         transcript: resource.transcript,
         resourceType: resource.resourceType,
         format: resource.resourceFormat,
+        browseFormat: libraryPlacement(resource).format,
+        browseGroup: libraryPlacement(resource).group,
         submenu: resource.resourceSubmenu,
+        region: resource.region,
         category: resource.category,
         duration: resource.duration,
         tags: resource.tags,
